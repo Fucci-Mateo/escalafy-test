@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "Reporting Dashboard",
   description: "Multi-Channel Reporting Dashboard",
 };
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 export default function RootLayout({
   children,
@@ -27,7 +28,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <NuqsAdapter>{children}</NuqsAdapter>
       </body>
     </html>
   );

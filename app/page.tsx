@@ -1,14 +1,39 @@
-export default function Home() {
+import { DashboardClient } from "@/components/reporting/dashboard-client";
+import { fetchReportingData } from "@/lib/core/reporting.service";
+import { format, subDays } from "date-fns";
+import { Suspense } from "react";
+
+export default async function Page() {
+  const orgId = 1;
+  const startDate = format(subDays(new Date(), 30), "yyyy-MM-dd");
+  const endDate = format(new Date(), "yyyy-MM-dd");
+
+  const defaultMetrics = ["revenue", "meta_spend", "profit"];
+
+  let serverData: { totals: Record<string, number>; daily: any[] } = {
+    totals: {},
+    daily: [],
+  };
+  try {
+    serverData = await fetchReportingData({
+      orgId,
+      startDate,
+      endDate,
+      metrics: defaultMetrics,
+    });
+  } catch (e) {
+    console.error("FCP Error fetching data:", e);
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-center space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Reporting Dashboard
-        </h1>
-        <p className="text-muted-foreground">
-          Read INSTRUCTIONS.md to get started.
-        </p>
-      </div>
-    </div>
+    <main className="container mx-auto p-4 md:p-8">
+      <Suspense
+        fallback={
+          <div className="p-8">Cargando el núcleo del Dashboard...</div>
+        }
+      >
+        <DashboardClient initialData={serverData} orgId={orgId} />
+      </Suspense>
+    </main>
   );
 }
