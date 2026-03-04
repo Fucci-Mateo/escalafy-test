@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -59,8 +60,14 @@ export function Dashboard({
         metrics: metrics.join(","),
       });
       const res = await fetch(`/api/reporting?${params}`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error ?? `Request failed (${res.status})`);
+      }
       const newData: ReportingResult = await res.json();
       setData(newData);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Unexpected error");
     } finally {
       setIsLoading(false);
     }
@@ -78,7 +85,10 @@ export function Dashboard({
               type="date"
               value={startDate}
               max={endDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(e) => {
+                setStartDate(e.target.value);
+                if (e.target.value > endDate) setEndDate(e.target.value);
+              }}
               className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
             />
           </div>
@@ -89,7 +99,10 @@ export function Dashboard({
               type="date"
               value={endDate}
               min={startDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={(e) => {
+                setEndDate(e.target.value);
+                if (e.target.value < startDate) setStartDate(e.target.value);
+              }}
               className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
             />
           </div>
