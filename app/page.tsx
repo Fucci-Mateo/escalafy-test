@@ -1,7 +1,5 @@
 import { getReportingData, type Metric } from "@/lib/reporting";
-import { METRIC_LABELS, formatValue } from "@/lib/format";
-import { MetricCard } from "@/components/metric-card";
-import { DailyTable } from "@/components/daily-table";
+import { Dashboard } from "@/components/dashboard";
 
 const DEFAULT_ORG_ID = 1;
 
@@ -25,7 +23,7 @@ function getDefaultRange() {
 export default async function Home() {
   const { startDate, endDate } = getDefaultRange();
 
-  const data = await getReportingData({
+  const initialData = await getReportingData({
     orgId: DEFAULT_ORG_ID,
     startDate,
     endDate,
@@ -43,17 +41,12 @@ export default async function Home() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {DEFAULT_METRICS.map((metric) => (
-          <MetricCard
-            key={metric}
-            label={METRIC_LABELS[metric] ?? metric}
-            value={formatValue(metric, data.totals[metric] ?? 0)}
-          />
-        ))}
-      </div>
-
-      <DailyTable metrics={DEFAULT_METRICS} rows={data.daily} />
+      <Dashboard
+        initialData={initialData}
+        initialStartDate={startDate}
+        initialEndDate={endDate}
+        initialMetrics={DEFAULT_METRICS}
+      />
     </main>
   );
 }

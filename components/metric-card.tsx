@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 
 interface MetricCardProps {
   label: string;
@@ -7,15 +7,9 @@ interface MetricCardProps {
 
 export function MetricCard({ label, value }: MetricCardProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-xs font-medium text-muted-foreground">
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-xl font-semibold tabular-nums">{value}</p>
-      </CardContent>
+    <Card className="px-4 py-3 flex flex-col gap-1">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="text-xl font-semibold tabular-nums">{value}</p>
     </Card>
   );
 }
