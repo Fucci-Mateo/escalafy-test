@@ -1,23 +1,15 @@
--- ============================================
--- Multi-Channel Reporting — Schema & Seed Data
--- ============================================
-
-DROP TABLE IF EXISTS store_data;
-DROP TABLE IF EXISTS google_ads_data;
-DROP TABLE IF EXISTS meta_ads_data;
-DROP TABLE IF EXISTS organization;
-
--- ============================================
--- Schema
--- ============================================
+DROP TABLE IF EXISTS store_data CASCADE;
+DROP TABLE IF EXISTS google_ads_data CASCADE;
+DROP TABLE IF EXISTS meta_ads_data CASCADE;
+DROP TABLE IF EXISTS organization CASCADE;
 
 CREATE TABLE organization (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    meta_account_id VARCHAR(100) NOT NULL,
-    google_account_id VARCHAR(100) NOT NULL,
-    store_id VARCHAR(100) NOT NULL,
-    created_at TIMESTAMP DEFAULT NOW()
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  meta_account_id VARCHAR(100),
+  google_account_id VARCHAR(100),
+  store_id VARCHAR(100),
+  created_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE meta_ads_data (
@@ -28,6 +20,8 @@ CREATE TABLE meta_ads_data (
     impressions INTEGER NOT NULL
 );
 
+CREATE INDEX meta_account_date_idx ON meta_ads_data (account_id, date);
+
 CREATE TABLE google_ads_data (
     id SERIAL PRIMARY KEY,
     account_id VARCHAR(100) NOT NULL,
@@ -35,6 +29,8 @@ CREATE TABLE google_ads_data (
     spend DECIMAL(12, 2) NOT NULL,
     impressions INTEGER NOT NULL
 );
+
+CREATE INDEX google_account_date_idx ON google_ads_data (account_id, date);
 
 CREATE TABLE store_data (
     id SERIAL PRIMARY KEY,
@@ -45,17 +41,11 @@ CREATE TABLE store_data (
     fees DECIMAL(12, 2) NOT NULL
 );
 
--- ============================================
--- Organizations
--- ============================================
+CREATE INDEX store_id_date_idx ON store_data (store_id, date);
 
 INSERT INTO organization (name, meta_account_id, google_account_id, store_id) VALUES
 ('Acme Corp', 'meta_acme_001', 'google_acme_001', 'store_acme_001'),
 ('Globex Inc', 'meta_globex_002', 'google_globex_002', 'store_globex_002');
-
--- ============================================
--- Acme Corp — Meta Ads Data (last 30 days)
--- ============================================
 
 INSERT INTO meta_ads_data (account_id, date, spend, impressions) VALUES
 ('meta_acme_001', CURRENT_DATE - INTERVAL '30 days', 245.50, 18200),
